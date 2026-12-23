@@ -37,6 +37,7 @@
             let audioCtx;
             let analyzer;
             let data;
+            let peaks;
             audio.onplay = () => {
                 if (!audioCtx) {
                     audioCtx = new AudioContext();
@@ -46,15 +47,29 @@
                     analyzer.connect(audioCtx.destination);
                     analyzer.fftSize = 512;
                     data = new Uint8Array(analyzer.frequencyBinCount);
+                    peaks = data.slice();
                     draw();
                 }
             }
             function draw() {
+                for (let i = 0; i < peaks.length; i++) {
+                    if (data[i] >= peaks[i]) {
+                        peaks[i] = data[i]
+                    } else {
+                        peaks[i] = peaks[i] - 0.5;
+                    }
+                }
                 analyzer.getByteFrequencyData(data);
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 const barWidth = canvas.width / data.length;
                 for (let i = 0; i < data.length; i++) {
                     const height = data[i] * 2;
+                    const peak = peaks[i] * 2;
+                    ctx.beginPath();
+                    ctx.moveTo(i * barWidth + barWidth / 2, canvas.height - peak);
+                    ctx.lineTo(i * barWidth + barWidth + barWidth / 2, canvas.height - peaks[i + 1] * 2);
+                    ctx.strokeStyle = "yellow";
+                    ctx.stroke();
                     ctx.fillStyle = `hsl(${Math.max(-60, 120 - height / 3)}, 80%, 60%)`;
                     ctx.fillRect(i * barWidth, canvas.height - height, barWidth, height);
                 }
