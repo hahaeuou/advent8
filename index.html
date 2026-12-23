@@ -3,16 +3,33 @@
     <head>
         <meta charset="UTF-8">
         <title>Audio Visualizer</title>
+        <style>
+            @font-face {
+                font-family: Inter;
+                src: url("Inter-VariableFont_opsz,wght.ttf");
+            }
+            body {font-family: Inter, sans-serif;}
+            .container {display: flex;
+            gap: 8px;
+        align-items: center;}
+        </style>
     </head>
-    <body>
-        <input type="file" id="file" accept="audio/*">
-        <audio id="audio" controls></audio>
+    <body style="background-color:rgb(0, 0, 0);">
+        <header style="background-color:darkgrey">
+            <div class="container">
+                <div><h1>Audio Visualizer</h1></div>
+                <div><input type="file" id="file" accept="audio/*"></div>
+                <div><audio id="audio" controls></audio></div>
+            </div>
+        </header>
         <canvas id="canvas" width="800" height="300"></canvas>
         <script>
             const file = document.getElementById("file");
             const audio = document.getElementById("audio");
             const canvas = document.getElementById("canvas");
             const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth - 50;
+            canvas.height = window.innerHeight - 150;
             file.onchange = () => {
                 if (!file.files.length) return;
                 audio.src = URL.createObjectURL(file.files[0]);
@@ -37,8 +54,8 @@
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 const barWidth = canvas.width / data.length;
                 for (let i = 0; i < data.length; i++) {
-                    const height = data[i];
-                    ctx.fillStyle = `hsl(${Math.max(-60, 120 - height / 2)}, 80%, 60%)`;
+                    const height = data[i] * 2;
+                    ctx.fillStyle = `hsl(${Math.max(-60, 120 - height / 3)}, 80%, 60%)`;
                     ctx.fillRect(i * barWidth, canvas.height - height, barWidth, height);
                 }
                 requestAnimationFrame(draw);
